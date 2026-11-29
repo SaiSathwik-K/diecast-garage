@@ -22,11 +22,7 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(
-    45,
-    sizes.width / sizes.height,
-    1,
-    1000
-);
+    45, sizes.width / sizes.height, 1, 1000);
 
 camera.position.set(16.396326562568426, 5.566901629526235, 4.565670187751327);
 
@@ -42,12 +38,10 @@ controls.maxAzimuthAngle = Math.PI/2;
 controls.target = new THREE.Vector3(0.3947764581126974, -0.6228893051537436, 4.294459922559769);
 controls.update();
 
-
 const ambientLight = new THREE.AmbientLight(0xffffff, 10);
 scene.add(ambientLight);
 
-// Store the cars and their hitboxes
-const carGroups = [];
+const carGroups = []; //store the cars and their hitboxes
 const hitBoxes = [];
 
 const loader = new GLTFLoader().setPath(
@@ -101,8 +95,7 @@ function createCarGroup(car) {
     parent: car.parent?.name
     });
 
-    // Calculate bounding box BEFORE changing hierarchy
-    const box = new THREE.Box3().setFromObject(car);
+    const box = new THREE.Box3().setFromObject(car); //calculate bounding box BEFORE changing hierarchy
 
     const size = new THREE.Vector3();
     box.getSize(size);
@@ -140,9 +133,7 @@ function createCarGroup(car) {
         size.z *= 0.5;
     }
 
-
-    // Create hitbox
-    const geometry = new THREE.BoxGeometry(
+    const geometry = new THREE.BoxGeometry( //create hitbox
         size.x,
         size.y,
         size.z
@@ -155,8 +146,6 @@ function createCarGroup(car) {
 
     const hitbox = new THREE.Mesh(geometry, material);
 
-
-    //Create group
     const group = new THREE.Group();
     group.name = `${car.name}_Group`;
     const parent = car.parent;
@@ -164,7 +153,6 @@ function createCarGroup(car) {
     parent.add(group);
     group.add(car);
 
-    //Group owns the position now
     car.position.set(0, 0, 0);
     group.worldToLocal(center);
 
@@ -174,7 +162,6 @@ function createCarGroup(car) {
     center.clone()
 );
 
-    //Adding the hitbox
     hitbox.position.copy(center);
     group.add(hitbox);
 
@@ -195,20 +182,14 @@ function createCarGroup(car) {
     );
 
 
-    return {
-        group,
-        hitbox
-    };
-
-    
-
+    return {group, hitbox};
 }
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let needsRaycast = false;
 let hoveredCarGroup = null;
-const HOVER_Y = 0.4;
+const HOVER_Y = 0.2;
 
 function onPointerMove(event) {
     const rect =
@@ -236,9 +217,38 @@ function handleWindowResize() {
     );
 }
 
+function redirectToPage() {
+    if (isHovered) {
+        if (hoveredCarGroup.name === "SF90_Group"){
+        window.open("https://www.ferrari.com/en-EN/auto/sf90-stradale")
+    }
+        if (hoveredCarGroup.name.name === "812_Group") {
+        window.open("https://www.ferrari.com/en-EN/auto/812-superfast");
+    }
+
+        if (hoveredCarGroup.name === "clk") {
+        window.open();
+    }
+
+        if (hoveredCarGroup.name === "f12") {
+        window.open();
+    }
+
+        if (hoveredCarGroup.name === "Dakar") {
+        window.open();
+    }
+
+    if (hoveredCarGroup.name === "Temerario") {
+        window.open();
+    }
+    }
+}
+
 window.addEventListener("resize", handleWindowResize);
 window.addEventListener("pointermove", onPointerMove);
-window.addEventListener("click", onclick);
+window.addEventListener("click", redirectToPage);
+
+let isHovered;
 
 function animate() {
     controls.update();
@@ -256,19 +266,18 @@ function animate() {
                 "HIT:",
                 hoveredCarGroup.name
             );
-            document.body.style.cursor = "pointer";
+            isHovered = true;
         } else {
             hoveredCarGroup = null;
             document.body.style.cursor = "";
+            isHovered = false;
         }
         needsRaycast = false;
     }
     for (const group of carGroups) {
 
     const targetY =
-        group === hoveredCarGroup
-            ? group.userData.baseY + HOVER_Y
-            : group.userData.baseY;
+        group === hoveredCarGroup ? group.userData.baseY + HOVER_Y : group.userData.baseY;
 
     group.position.y +=
         (targetY - group.position.y) * 0.1;
@@ -278,8 +287,6 @@ function animate() {
         camera
     );
     requestAnimationFrame(animate);
-    console.log("live camera position", camera.position.x, camera.position.y, camera.position.z);
-    console.log("target", controls.target);
 }
 
 animate();
