@@ -69,6 +69,10 @@ loader.load('garage_newsf90.glb', (gltf) => {
     const temerario = gltf.scene.getObjectByName("Temerario");
     const f12 = gltf.scene.getObjectByName("f12");
 
+    sf90.userData.url = "https://www.ferrari.com/en-EN/auto/sf90-stradale";
+
+    car812.userData.url = "https://www.ferrari.com/en-EN/auto/812-superfast";
+
     const models = [
         sf90,
         car812,
@@ -181,7 +185,6 @@ function createCarGroup(car) {
     hitbox.parent?.name
     );
 
-
     return {group, hitbox};
 }
 
@@ -218,37 +221,18 @@ function handleWindowResize() {
 }
 
 function redirectToPage() {
-    if (isHovered) {
-        if (hoveredCarGroup.name === "SF90_Group"){
-        window.open("https://www.ferrari.com/en-EN/auto/sf90-stradale")
-    }
-        if (hoveredCarGroup.name.name === "812_Group") {
-        window.open("https://www.ferrari.com/en-EN/auto/812-superfast");
+    if (!hoveredCarGroup){
+        return;
     }
 
-        if (hoveredCarGroup.name === "clk") {
-        window.open();
-    }
+    const car = hoveredCarGroup.userData.model;
 
-        if (hoveredCarGroup.name === "f12") {
-        window.open();
-    }
-
-        if (hoveredCarGroup.name === "Dakar") {
-        window.open();
-    }
-
-    if (hoveredCarGroup.name === "Temerario") {
-        window.open();
-    }
-    }
+    window.open(car.userData.url);
 }
 
 window.addEventListener("resize", handleWindowResize);
 window.addEventListener("pointermove", onPointerMove);
 window.addEventListener("click", redirectToPage);
-
-let isHovered;
 
 function animate() {
     controls.update();
@@ -266,11 +250,9 @@ function animate() {
                 "HIT:",
                 hoveredCarGroup.name
             );
-            isHovered = true;
         } else {
             hoveredCarGroup = null;
             document.body.style.cursor = "";
-            isHovered = false;
         }
         needsRaycast = false;
     }
