@@ -2,17 +2,11 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const renderer = new THREE.WebGLRenderer({
-    antialias: true,
-    alpha: true
-});
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true});
 
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-const sizes = {
-    width: window.innerWidth,
-    height: window.innerHeight
-};
+const sizes = {width: window.innerWidth, height: window.innerHeight};
 
 renderer.setSize(sizes.width, sizes.height);
 renderer.setPixelRatio(window.devicePixelRatio);
@@ -21,14 +15,13 @@ document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 
-const camera = new THREE.PerspectiveCamera(
-    45, sizes.width / sizes.height, 1, 1000);
+const camera = new THREE.PerspectiveCamera(45, sizes.width / sizes.height, 1, 1000);
 
 camera.position.set(16.396326562568426, 5.566901629526235, 4.565670187751327);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.enablePan = true;
+controls.enablePan = false;
 controls.minDistance = 10;
 controls.maxDistance = 18;
 controls.minPolarAngle = 0.5;
@@ -38,15 +31,13 @@ controls.maxAzimuthAngle = Math.PI/2;
 controls.target = new THREE.Vector3(0.3947764581126974, -0.6228893051537436, 4.294459922559769);
 controls.update();
 
-const ambientLight = new THREE.AmbientLight(0xffffff, 10);
+const ambientLight = new THREE.AmbientLight(0xFFF8DC, 2.6);
 scene.add(ambientLight);
 
 const carGroups = []; //store the cars and their hitboxes
 const hitBoxes = [];
 
-const loader = new GLTFLoader().setPath(
-    `${import.meta.env.BASE_URL}models/`
-);
+const loader = new GLTFLoader().setPath(`${import.meta.env.BASE_URL}models/`);
 
 loader.load('garage_newsf90.glb', (gltf) => {
 
@@ -55,11 +46,7 @@ loader.load('garage_newsf90.glb', (gltf) => {
     scene.add(mesh);
 
     gltf.scene.traverse((child) => {
-        console.log(
-            child.name,
-            child.type,
-            child.parent?.name
-        );
+        console.log(child.name, child.type, child.parent?.name);
     });
 
     const sf90 = gltf.scene.getObjectByName("SF90");
@@ -69,23 +56,15 @@ loader.load('garage_newsf90.glb', (gltf) => {
     const temerario = gltf.scene.getObjectByName("Temerario");
     const f12 = gltf.scene.getObjectByName("f12");
 
-    sf90.userData.url = "https://www.ferrari.com/en-EN/auto/sf90-stradale";
+    sf90.userData.url = "https://www.team-bhp.com/forum/shifting-gears/1639-scale-model-thread-933.html#post5975244";
+    car812.userData.url = "https://www.team-bhp.com/forum/shifting-gears/1639-scale-model-thread-934.html#post5984025";
+    clk.userData.url = "https://www.team-bhp.com/forum/shifting-gears/1639-scale-model-thread-936.html#post6001755";
+    dakar.userData.url = "https://www.team-bhp.com/forum/shifting-gears/1639-scale-model-thread-971.html#post6209116";
 
-    car812.userData.url = "https://www.ferrari.com/en-EN/auto/812-superfast";
-
-    const models = [
-        sf90,
-        car812,
-        clk,
-        dakar,
-        temerario,
-        f12
-    ];
+    const models = [sf90, car812, clk, dakar, temerario, f12];
 
     for (const model of models) {
-
         const { group, hitbox } = createCarGroup(model);
-
         carGroups.push(group);
         hitBoxes.push(hitbox);
     }
@@ -99,7 +78,7 @@ function createCarGroup(car) {
     parent: car.parent?.name
     });
 
-    const box = new THREE.Box3().setFromObject(car); //calculate bounding box BEFORE changing hierarchy
+    const box = new THREE.Box3().setFromObject(car); //calculate bounding box before changing hierarchy
 
     const size = new THREE.Vector3();
     box.getSize(size);
@@ -119,34 +98,23 @@ function createCarGroup(car) {
     if (car.name === "812") {
         size.z *= 0.5;
     }
-
     if (car.name === "clk") {
         size.z *= 0.4;
         size.x *= 0.8;
     }
-
     if (car.name === "f12") {
         size.z *= 0.5;
     }
-
     if (car.name === "Dakar") {
         size.z *= 0.5;
     }
-
     if (car.name === "Temerario") {
         size.z *= 0.5;
     }
 
-    const geometry = new THREE.BoxGeometry( //create hitbox
-        size.x,
-        size.y,
-        size.z
-    );
+    const geometry = new THREE.BoxGeometry( size.x, size.y, size.z);
 
-    const material = new THREE.MeshBasicMaterial({
-        color: 0xff0000,
-        wireframe: true
-    });
+    const material = new THREE.MeshBasicMaterial({transparent: true, wireframe: true, opacity: 0.0})
 
     const hitbox = new THREE.Mesh(geometry, material);
 
@@ -211,8 +179,7 @@ controls.addEventListener("change", () => {
 function handleWindowResize() {
     sizes.width = window.innerWidth;
     sizes.height = window.innerHeight;
-    camera.aspect =
-        sizes.width / sizes.height;
+    camera.aspect = sizes.width / sizes.height;
     camera.updateProjectionMatrix();
     renderer.setSize(
         sizes.width,
@@ -224,9 +191,7 @@ function redirectToPage() {
     if (!hoveredCarGroup){
         return;
     }
-
     const car = hoveredCarGroup.userData.model;
-
     window.open(car.userData.url);
 }
 
