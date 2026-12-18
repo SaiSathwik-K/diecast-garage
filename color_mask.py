@@ -26,3 +26,16 @@ cnts, _ = cv2.findContours(solid, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
 out = np.zeros_like(solid)
 cv2.drawContours(out, [max(cnts, key=cv2.contourArea)], -1, 255, 3)
 cv2.imwrite("car_silhouette.png", out)
+
+img1 = cv2.imread("debug_mask.png", cv2.IMREAD_UNCHANGED)
+
+if img1.ndim ==2:
+    x = cv2.cvtColor(img1, cv2.COLOR_GRAY2BGRA)
+elif img1.shape[2] == 3:
+    x = cv2.cvtColor(img1, cv2.COLOR_BGR2BGRA)
+else:
+    x = img1.copy()
+
+x[:, :, 3] = (255 * (x[:, :, :3] > 0).any(axis=2)).astype(np.uint8)
+
+cv2.imwrite("no_background.png", x)
